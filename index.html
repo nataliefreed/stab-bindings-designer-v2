@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+  <!--<script src="https://code.jquery.com/jquery-git.js"></script>-->
+  <script src="js/jquery-2.2.0.min.js"></script>
+
+  <link href="css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+
+  <!-- TODO: Add back local version of cytoscape lib -->
+  <!-- <script src="js/cytoscape.js"></script> -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.15.1/cytoscape.min.js"></script>
+  <!-- This is the non-minified version which can be helpful for debugging: -->
+  <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.15.1/cytoscape.umd.js"></script> -->
+
+  <script src="js/graphs.js"></script>
+  <script src="js/bootstrap.file-input.js"></script>
+  <script src="js/bootstrap.min.js"></script>
+
+  <meta charset="utf-8">
+  <title>Stab Bindings Designer</title>
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+  <img src="images/title.png" alt="Stab Book Designer" style="width:50%;">
+
+  <!-- Nav tabs -->
+  <ul class="nav nav-tabs top-space" role="tablist" data-tabs="tabs">
+    <!--<li role="presentation" class="active"><a href="#home" aria-controls="home" role="tab" data-toggle="tab"><img src="images/app.png"/></a></li>-->
+    <!--<li role="presentation"><a href="#tutorial" aria-controls="tutorial" role="tab" data-toggle="tab">Tutorial</a></li>-->
+    <li role="presentation"><a href="#about" aria-controls="about" role="tab" data-toggle="tab">About</a></li>
+    <li role="presentation" class="active"><a href="#home" aria-controls="home" role="tab" data-toggle="tab">The App</a></li>
+    <li role="presentation"><a href="#gallery" aria-controls="gallery" role="tab" data-toggle="tab">Gallery</a></li>
+  </ul>
+
+  <!-- Tab panes -->
+  <div class="tab-content">
+    <div role="tabpanel" class="tab-pane active" id="home">
+
+<!--<div class="row clearfix">-->
+  <!--<div class="col-md-12 column">-->
+    <!--<h1>-->
+      <!--Stab Bindings Designer-->
+    <!--</h1>-->
+  <!--</div>-->
+<!--</div>-->
+
+<div class="row row-fluid clearfix top-space" id="cyarea">
+  <div class="col-md-10 column">
+    <div id="cy">
+      <canvas id="grid-canvas" width="900" height="225"></canvas>
+    </div>
+  </div>
+</div>
+   <div class="row clearfix top-space">
+  <div class="col-md-10 column">
+  <!--<div class="btn-toolbar">-->
+
+    <!--<div class="btn-group" role="group">-->
+
+    <!--</div>-->
+
+    <button class="btn btn-primary btn-l" id="toggleModeButton">Stitch My Design</button>
+    
+    <!-- Navigation buttons for animate mode (initially hidden) -->
+    <!-- <button class="btn btn-default btn-l" id="prevStepButton" style="display: none;">← Previous</button>
+    <button class="btn btn-default btn-l" id="nextStepButton" style="display: none;">Next →</button> -->
+
+    <button class="btn btn-default btn-l" id="deleteButton">Delete</button>
+    <button class="btn btn-default btn-l" id="undoButton">Undo delete</button>
+    <button class="btn btn-default btn-l" id="clearAllButton">Clear All</button>
+    <button class="btn btn-default btn-l" id="resetButton">Reset</button>
+
+    <!--<div class="btn-group" role="group">-->
+      <!--<button class="btn btn-default btn-l" id="backStitchButton">Add back stitches</button>-->
+    <!--</div>-->
+
+    <!--<div class="btn-group" role="group">-->
+      <!--<button class="btn btn-success btn-l" id="downloadButton">Print</button>-->
+    <!--</div>-->
+
+    <!--<div class="btn-group" role="group">-->
+      <button class="btn btn-success btn-l" id="saveButton">Download</button>
+    <!--</div>-->
+
+    <span id="fileButton"><input type="file" id="selectFile" title="Import"></input></span>
+    <!--<span class="checkbox">-->
+      <label class="checkbox-inline" id="snapToGridLabel"><input type="checkbox" value="" id="snapToGrid" checked>Snap to Grid</label>
+    <!--</span>-->
+
+  </div>
+
+  </div>
+
+<div class="row clearfix top-space">
+  <div class="col-md-5 column top-space info-box" id="calculator" role="group" aria-labelledby="calc-title">
+
+    <label for="spine-length" style="display:block; margin-bottom:.5rem;">
+      Book height (spine)
+      <input
+        type="text" inputmode="decimal" pattern="[0-9]*[.]?[0-9]*"
+        id="spine-length" name="spine-length" value="7" placeholder="e.g., 7"
+        style="margin-left:.5rem; max-width:8ch;"
+        aria-describedby="spine-help"
+      />
+      <small id="spine-help" class="text-muted" style="display:block;">Measure from head to tail along the spine.</small>
+    </label>
+
+    <label for="book-thickness" style="display:block; margin-bottom:.75rem;">
+      Book thickness
+      <input
+        type="text" inputmode="decimal" pattern="[0-9]*[.]?[0-9]*"
+        id="book-thickness" name="book-thickness" value="0.25" placeholder="e.g., 0.25"
+        style="margin-left:.5rem; max-width:8ch;"
+        aria-describedby="thickness-help"
+      />
+      <small id="thickness-help" class="text-muted" style="display:block;">Measure the thickness of the covers + text block.</small>
+    </label>
+
+    <div class="result" style="padding:.5rem; border:1px solid #eee; border-radius:6px;">
+      Estimated thread needed:
+      <strong><span id="total-length">—</span></strong>
+      <span class="text-muted"> (in the same units you used for your measurements above, eg. inches or cm) </span>
+    </div>
+  </div>
+</div>
+
+
+<div class="row clearfix top-space">
+  <div class="col-md-5 column top-space info-box instructions" id="drawing-instructions">
+    <h4>Instructions</h4>
+    <ul>
+    <li>Click to add a hole</li>
+    <li>Click on an existing hole or stitch to select it</li>
+    <li>Shift + click or drag a box to select multiple</li>
+    <li>Select one hole, then another to connect them with a stitch</li>
+    <li>delete: remove a selected hole or stitch</li>
+    <li>spacebar: deselect</li>
+    <li>d: duplicate selection</li>
+    </ul>
+  </div>
+  <div class="col-md-5 column top-space info-box instructions" id="animate-instructions" hidden>
+    <h4>Instructions</h4>
+    <p>Click on any hole to begin stitching from there.</p>
+    <p>Choose your adventure: you will have options along the way!</p>
+    <img src="images/legend for stitches.png" alt="stitch legend" style="width:300px;">
+
+  </div>
+  <div class="col-md-6 column computed">
+    <p class="computed" id="connectedStatus">not fully connected</p>
+    <p class="computed" id="degreeInfo">Number of vertices of odd degree:</p>
+    <p class="computed" id="circuitStatus">no Euler path or circuit</p>
+    <p class="computed" id="totalLength" hidden="true">Total length of all edges:</p>
+  </div>
+</div>
+
+<!--<div class="row clearfix">-->
+  <!--<div class="col-md-5 column">-->
+    <!--<input type="text" class="form-control" id="book-width">Book width in inches</input>-->
+    <!--<input type="text" class="form-control" id="book-height">Book height in inches</input>-->
+  <!--</div>-->
+<!--</div>-->
+
+    </div>
+
+    <div role="tabpanel" class="tab-pane" id="about">
+      <!-- Loaded from tabs/about.html at runtime -->
+    </div>
+
+    <div role="tabpanel" class="tab-pane" id="gallery">
+      <!-- Loaded from tabs/gallery.html at runtime -->
+    </div>
+
+  </div>
+
+
+</div>
+
+<script>
+// Load static tab contents once on page load so tabs/about.html and tabs/gallery.html
+// are the single source of truth for their markup.
+// Requires jQuery (already included above).
+$(function() {
+  $('#about').load('tabs/about.html');
+  $('#gallery').load('tabs/gallery.html');
+});
+</script>
+</body>
+</html>
